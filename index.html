@@ -3,804 +3,665 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Marien Bournicon – CV Interactif</title>
+<title>Marien Bournicon – CV 3D</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#1a1a2e;overflow:hidden;font-family:'Press Start 2P',monospace}
-#titleScreen{
-  position:fixed;inset:0;background:#0a0a1a;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:20px;z-index:200;
-}
-#titleScreen h1{
-  font-size:clamp(12px,2.5vw,24px);color:#ffd700;text-align:center;line-height:2;
-  text-shadow:3px 3px 0 #7a5800,0 0 40px #ffd70055;
-}
-#titleScreen p{font-family:'VT323';font-size:clamp(16px,2vw,22px);color:#a0c4ff;text-align:center;line-height:1.8}
-#startBtn{
-  font-family:'Press Start 2P';font-size:clamp(9px,1.2vw,13px);
-  background:#1a6b1a;color:#fff;border:4px solid #4dff4d;
-  padding:14px 24px;cursor:pointer;animation:blink 1s step-end infinite;
-  text-shadow:2px 2px 0 #000;
-}
-@keyframes blink{50%{opacity:0}}
-canvas{display:block;position:absolute;top:0;left:0;image-rendering:pixelated}
-#gameWrap{position:relative;width:100vw;height:100vh;overflow:hidden;display:none}
-#hud{
-  position:fixed;top:10px;left:10px;
-  font-size:7px;color:#fff;
-  background:rgba(0,0,0,.7);border:2px solid #444;
-  padding:8px 12px;line-height:2.2;
-  text-shadow:1px 1px 0 #000;pointer-events:none;
-}
-#hint{
-  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
-  font-family:'VT323';font-size:18px;color:#aaa;
-  background:rgba(0,0,0,.6);border:2px solid #333;padding:5px 14px;
-  pointer-events:none;white-space:nowrap;
-}
-#nearHint{
-  position:fixed;bottom:52px;left:50%;transform:translateX(-50%);
-  font-family:'VT323';font-size:22px;color:#ffd700;
-  background:rgba(0,0,0,.85);border:2px solid #ffd700;padding:5px 18px;
-  display:none;animation:float 1.1s ease-in-out infinite;pointer-events:none;white-space:nowrap;
-}
-@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
-#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:100;background:rgba(0,0,0,.65)}
-#modal.open{display:flex}
-#mbox{
-  background:#1a1a1a;border:4px solid #ffd700;max-width:min(540px,93vw);width:100%;
-  position:relative;box-shadow:8px 8px 0 #7a5800,0 0 60px #ffd70022;
-  animation:popin .15s ease-out;
-}
-@keyframes popin{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
-#mhead{background:#ffd700;padding:11px 16px;display:flex;align-items:center;gap:10px}
-#micon{font-size:20px}
-#mtitle{font-family:'Press Start 2P';font-size:clamp(7px,1.3vw,10px);color:#000;line-height:1.8}
-#mbody{
-  padding:16px;font-family:'VT323';font-size:clamp(16px,2.2vw,20px);
-  color:#ddd;line-height:1.75;max-height:55vh;overflow-y:auto;
-}
-#mbody .tag{display:inline-block;background:#1a3a1a;border:2px solid #4dff4d;color:#4dff4d;font-size:13px;padding:2px 7px;margin:2px 2px 2px 0}
-#mbody .date{color:#ffd700;font-size:14px}
-#mbody .loc{color:#a0c4ff;font-size:13px}
-#mbody b{color:#fff}
-#closebtn{
-  position:absolute;top:8px;right:8px;
-  font-family:'Press Start 2P';font-size:8px;
-  background:#8b1a1a;color:#fff;border:3px solid #c0392b;
-  padding:6px 9px;cursor:pointer;
-}
-#closebtn:hover{background:#c0392b}
+body{background:#000;overflow:hidden}
+canvas{display:block;position:fixed;top:0;left:0}
+
+#overlay{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at center,#0d1f0d,#020802);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#overlay h1{font-family:'Press Start 2P',monospace;font-size:clamp(10px,1.8vw,17px);color:#7ec850;text-align:center;line-height:2.2;text-shadow:0 0 20px #7ec85066,3px 3px 0 #1a3a0a}
+.sub{font-family:Georgia,serif;font-style:italic;font-size:clamp(14px,1.6vw,19px);color:#a8c890;text-align:center;line-height:1.9}
+#btn{font-family:'Press Start 2P',monospace;font-size:clamp(8px,1vw,11px);background:transparent;color:#7ec850;border:2px solid #7ec850;padding:12px 24px;cursor:pointer;animation:bl 1.8s ease-in-out infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.35}}
+
+#cross{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:18px;height:18px;pointer-events:none;display:none}
+#cross::before,#cross::after{content:'';position:absolute;background:rgba(255,255,255,.75)}
+#cross::before{width:2px;height:100%;left:calc(50% - 1px)}
+#cross::after{height:2px;width:100%;top:calc(50% - 1px)}
+
+#tip{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);font-family:'Press Start 2P',monospace;font-size:8px;color:#c8f0a0;background:rgba(0,0,0,.9);border:1px solid #4a8a2a;padding:8px 16px;display:none;pointer-events:none;white-space:nowrap;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-5px)}}
+
+#panel{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center}
+#panel.on{display:flex}
+#pbox{background:#060e06;border:2px solid #7ec850;max-width:min(560px,92vw);width:100%;box-shadow:0 0 50px #7ec85033;animation:pop .15s ease-out;position:relative}
+@keyframes pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+#ph{background:linear-gradient(135deg,#1a3a0a,#2a5a14);padding:12px 18px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid #3a6a24}
+#pico{font-size:22px;flex-shrink:0;margin-top:2px}
+#ptit{font-family:'Press Start 2P',monospace;font-size:clamp(7px,1vw,9px);color:#c8f0a0;line-height:2;flex:1}
+#pbod{padding:18px 20px;font-family:Georgia,serif;font-size:clamp(15px,1.6vw,18px);color:#c8d8b8;line-height:1.85;max-height:50vh;overflow-y:auto}
+#pbod::-webkit-scrollbar{width:3px}#pbod::-webkit-scrollbar-thumb{background:#3a6a24}
+#pbod b{color:#e8f8d0}#pbod .d{color:#a8d870;font-style:italic;font-size:14px}
+#pbod .t{display:inline-block;background:#0f2a0a;border:1px solid #3a6a24;color:#7ec850;font-family:'Press Start 2P',monospace;font-size:6px;padding:2px 7px;margin:2px 2px 2px 0}
+#pcls{position:absolute;top:9px;right:11px;font-family:'Press Start 2P',monospace;font-size:7px;background:#1a0808;color:#ff7070;border:2px solid #6a1818;padding:5px 9px;cursor:pointer}
+#lck{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-family:'Press Start 2P',monospace;font-size:6px;color:#4a7a30;background:rgba(0,0,0,.7);border:1px solid #2a4a1a;padding:6px 12px;display:none;pointer-events:none;white-space:nowrap}
+
+
 </style>
 </head>
 <body>
 
-<div id="titleScreen">
-  <h1>MARIEN BOURNICON<br><span style="color:#a0c4ff;font-size:.55em">CV INTERACTIF 8-BIT</span></h1>
-  <p>Chargé de Communication<br>Communauté de Communes<br>Haute-Corrèze</p>
-  <button id="startBtn" onclick="startGame()">▶ COMMENCER L'AVENTURE</button>
-  <p style="font-size:14px;color:#555;margin-top:4px">Flèches du clavier · Espace pour interagir</p>
+<div id="overlay">
+  <div style="font-size:28px">🌿</div>
+  <h1>MARIEN BOURNICON<br><span style="color:#a8d870;font-size:.55em">CV INTERACTIF 3D</span></h1>
+  <div class="sub">Candidature – Chargé de Communication<br>Communauté de Communes Haute-Corrèze</div>
+  <button id="btn" onclick="start()">▶ EXPLORER LE PLATEAU</button>
 </div>
 
-<div id="gameWrap">
-  <canvas id="c"></canvas>
-  <div id="hud">MARIEN BOURNICON<br>Chargé de Communication<br><span style="color:#aaa;font-size:6px">↑↓←→ Déplacer · Espace Interagir</span></div>
-  <div id="hint">↑ ↓ ← →  Déplacer &nbsp;|&nbsp; [Espace]  Interagir</div>
-  <div id="nearHint" id="nearHint">▶ ESPACE pour lire</div>
-</div>
+<div id="cross"></div>
+<div id="tip">● Cliquez pour découvrir</div>
+<div id="lck">Cliquez dans la scène · ESC = libérer</div>
 
-<div id="modal">
-  <div id="mbox">
-    <div id="mhead"><span id="micon">📋</span><span id="mtitle"></span></div>
-    <div id="mbody"></div>
-    <button id="closebtn" onclick="closeModal()">✕ Fermer</button>
+
+
+<div id="panel">
+  <div id="pbox">
+    <div id="ph"><span id="pico"></span><span id="ptit"></span></div>
+    <div id="pbod"></div>
+    <button id="pcls" onclick="closeP()">✕ ESC</button>
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// ═══════════════════════════════════════════════════════
-//  DATA
-// ═══════════════════════════════════════════════════════
-const POIS = [
-  {
-    id:'panneau_ville', x:14, y:6,
-    icon:'🏙️', title:'HAUTE-CORRÈZE COMMUNAUTÉ',
-    html:`<b style="color:#ffd700;font-size:21px">Bienvenue dans le CV interactif de</b><br>
-    <b style="font-size:18px">MARIEN BOURNICON</b><br><br>
-    Candidature au poste de<br>
-    <b style="color:#ffd700">CHARGÉ DE COMMUNICATION</b><br><br>
-    📞 06 66 46 92 41<br>
-    📧 marien.bournicon@gmail.com<br>
-    📍 Aubusson, Creuse (23)<br><br>
-    <i style="color:#aaa;font-size:14px">Explorez la carte pour découvrir mon parcours !</i>`
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const DATA = {
+  accueil:{
+    icon:'🏙️', title:'Haute-Corrèze Communauté',
+    html:`<b style="font-size:20px;color:#c8f0a0">Bienvenue !</b><br><br>
+Vous explorez le CV interactif de <b>Marien Bournicon</b>, candidat au poste de
+<b style="color:#a8d870">Chargé de Communication</b>
+à la Communauté de Communes Haute-Corrèze.<br><br>
+📞 <b>06 66 46 92 41</b><br>
+📧 <b>marien.bournicon@gmail.com</b><br>
+📍 Aubusson, Creuse (23)<br><br>
+<i style="color:#8aaa70;font-size:14px">Approchez-vous des panneaux en bois autour de vous et cliquez pour découvrir mon parcours.</i>`
   },
-  {
-    id:'competences', x:8, y:11,
-    icon:'⚙️', title:'Compétences',
-    html:`<b>Savoir-faire :</b><br><br>
-    <div class="tag">Communication</div><div class="tag">Gestion de projet</div><div class="tag">Développement web</div><div class="tag">PAO / Graphisme</div><div class="tag">Photographie</div><div class="tag">Réseaux sociaux</div><div class="tag">Rédaction</div><div class="tag">Anglais</div><br><br>
-    <b>Outils maîtrisés :</b><br><br>
-    <div class="tag">Suite Adobe</div><div class="tag">Figma</div><div class="tag">WordPress</div><div class="tag">HTML/CSS/JS</div><div class="tag">Canva</div><div class="tag">CapCut / Premiere</div>`
+  experiences:{
+    icon:'💼', title:'Expériences Professionnelles',
+    html:`<b style="color:#a8d870">Responsable Marketing – MeetDeal (2018–2019)</b><br>
+<span class="d">Rivesaltes (66)</span><br>
+Pilotage de la conception d'une application mobile (wireframes, UX). Création d'une plateforme SaaS pour <b>Volkswagen, Audi, Sofinco</b> — marketplace, gestion de droits, environnements digitaux complexes.<br><br>
+<b style="color:#a8d870">Chef de Projet Digital – La Chaîne Digitale (2020–2021)</b><br>
+<span class="d">Clermont-Ferrand (63)</span><br>
+Gestion complète de projets web en agence : brief client, maquettes, coordination développeurs, suivi production. <b>Communication claire, respect des délais.</b><br><br>
+<b style="color:#a8d870">Fondateur – L'Agence du Coin (2021–2024)</b><br>
+<span class="d">Aubusson, Creuse (23)</span><br>
+Création de mon activité : développement web, webdesign, webmarketing pour une clientèle locale rurale. Prospection, conseil, production — de A à Z.<br><br>
+<b style="color:#a8d870">Enseignant – Lycée Jean Jaurès (2023–auj.)</b><br>
+<span class="d">Aubusson, Creuse (23)</span><br>
+Bac Pro commerce & vente. Pédagogie adaptée à des profils variés, communication structurée, forte capacité d'adaptation.<br><br>
+<div class="t">Marketing digital</div><div class="t">Gestion de projet</div>
+<div class="t">Web & PAO</div><div class="t">Relation client</div>
+<div class="t">Pédagogie</div><div class="t">Territoire rural</div>`
   },
-  {
-    id:'exp1', x:20, y:9,
-    icon:'💼', title:'Meetdeal – Responsable Marketing Multimédia',
-    html:`<span class="date">08/2018 → 10/2019</span><br>
-    <span class="loc">📍 Rivesaltes (66)</span><br><br>
-    Responsable de la stratégie marketing multimédia d'une startup. Création de contenus visuels et vidéos, gestion des réseaux sociaux, campagnes emailing, identité visuelle.<br><br>
-    <div class="tag">Marketing digital</div><div class="tag">Réseaux sociaux</div><div class="tag">Création de contenu</div><div class="tag">Photo / Vidéo</div>`
-  },
-  {
-    id:'exp2', x:20, y:14,
-    icon:'🖥️', title:'La Chaîne Digitale – Chef de Projet Digital',
-    html:`<span class="date">03/2020 → 09/2021</span><br>
-    <span class="loc">📍 Clermont-Ferrand (63)</span><br><br>
-    Chef de projet digital au sein d'une agence de communication. Pilotage de projets web (sites, refonte, SEO), coordination client-prestataire, stratégie de contenus, suivi de production.<br><br>
-    <div class="tag">Gestion de projet</div><div class="tag">Web</div><div class="tag">SEO</div><div class="tag">Coordination</div><div class="tag">Stratégie digitale</div>`
-  },
-  {
-    id:'exp3', x:7, y:16,
-    icon:'🏢', title:"L'Agence du Coin – Fondateur",
-    html:`<span class="date">10/2021 → 08/2024</span><br>
-    <span class="loc">📍 Aubusson (23)</span><br><br>
-    Création et direction de ma propre agence de communication en Creuse. Accompagnement des artisans et commerçants locaux : identité visuelle, site web, réseaux sociaux, photographie professionnelle.<br><br>
-    <b style="color:#ffd700">Clientèle locale & rurale — territoire rural, enjeux similaires à la Haute-Corrèze.</b><br><br>
-    <div class="tag">Direction agence</div><div class="tag">Clients locaux</div><div class="tag">Identité visuelle</div><div class="tag">Photo pro</div><div class="tag">Web</div>`
-  },
-  {
-    id:'exp4', x:24, y:19,
-    icon:'🎓', title:'Lycée Eugène Chausson – Enseignant Contractuel',
-    html:`<span class="date">08/2023 → Aujourd'hui</span><br>
-    <span class="loc">📍 Aubusson (23)</span><br><br>
-    Enseignant contractuel en économie-gestion et communication commerciale (Bac Pro MCV). Création de ressources pédagogiques numériques, outils interactifs pour les élèves, suivi de stages en entreprise.<br><br>
-    <div class="tag">Pédagogie</div><div class="tag">Communication</div><div class="tag">Outils numériques</div><div class="tag">Coordination</div>`
-  },
-  {
-    id:'formation', x:13, y:20,
-    icon:'🎒', title:'Formations',
+  formation:{
+    icon:'🎒', title:'Diplômes & Formations',
     html:`<b>Licence E-commerce & Webmarketing</b><br>
-    <span class="date">2017 – 2018</span> · <span class="loc">Univ. Haute-Savoie Mont-Blanc</span><br><br>
-    <b>BTS Communication</b><br>
-    <span class="date">2015 – 2017</span> · <span class="loc">Lycée Notre-Dame</span><br><br>
-    <b>Bac Pro Vente</b><br>
-    <span class="date">2011 – 2014</span> · <span class="loc">Lycée Amédée Gasquet</span><br><br>
-    <div class="tag">Marketing</div><div class="tag">Communication</div><div class="tag">Commerce</div><div class="tag">Digital</div>`
+<span class="d">2017–2018 · Université Haute-Savoie Mont-Blanc</span><br><br>
+<b>BTS Communication</b><br>
+<span class="d">2015–2017 · Lycée Notre-Dame</span><br><br>
+<b>Bac Professionnel Vente</b><br>
+<span class="d">2011–2014 · Lycée Amédée Gasquet</span><br><br>
+<div class="t">Communication</div><div class="t">E-commerce</div>
+<div class="t">Marketing</div><div class="t">Vente</div>`
   },
-  {
-    id:'passions', x:4, y:21,
-    icon:'🏞️', title:'Passions & Territoire',
-    html:`<b style="color:#ffd700">Ancré dans les territoires ruraux</b><br><br>
-    🏉 Rugby (joueur en R3)<br>
-    📷 Photographie nature & wildlife<br>
-    🌲 Plein air, randonnée, chasse, pêche<br>
-    🌍 Voyages (Norvège, Islande, Écosse, Suède)<br>
-    💻 Développement web & projets numériques<br><br>
-    <i style="color:#aaa;font-size:14px">Habitant de la Creuse, je connais et j'aime la ruralité du Massif Central — c'est pourquoi le poste à la Haute-Corrèze a du sens pour moi.</i>`
+  competences:{
+    icon:'⚙️', title:'Compétences & Outils',
+    html:`<b>Savoir-faire :</b><br><br>
+<div class="t">Communication publique</div><div class="t">Gestion de projet</div>
+<div class="t">Stratégie digitale</div><div class="t">Développement web</div>
+<div class="t">PAO / Graphisme</div><div class="t">Photographie</div>
+<div class="t">Réseaux sociaux</div><div class="t">Rédaction</div>
+<div class="t">Anglais</div><br><br>
+<b>Outils :</b><br><br>
+<div class="t">Suite Adobe</div><div class="t">Figma</div>
+<div class="t">WordPress</div><div class="t">HTML/CSS/JS</div>
+<div class="t">Canva</div><div class="t">Premiere Pro</div>`
   },
-  {
-    id:'why', x:18, y:4,
-    icon:'💡', title:'Pourquoi ce poste ?',
-    html:`<b style="color:#ffd700;font-size:18px">Ma motivation</b><br><br>
-    Après avoir accompagné des acteurs locaux avec <b>L'Agence du Coin</b> et enseigné la communication commerciale en lycée, je souhaite mettre mes compétences au service d'un territoire.<br><br>
-    La <b>Communauté de Communes Haute-Corrèze</b> incarne exactement ce défi : valoriser une ruralité riche, attirer de nouveaux habitants, soutenir les entreprises locales.<br><br>
-    <b>C'est un projet qui m'anime profondément.</b><br><br>
-    <div class="tag">Vision territoire</div><div class="tag">Ancrage local</div><div class="tag">Communication publique</div>`
+  hobbies:{
+    icon:'🏉', title:'Hobbies & Loisirs',
+    html:`🏉 Rugby — joueur R3, 2ème/3ème ligne<br>
+📷 Photographie nature & wildlife (Sony A7IV)<br>
+🌲 Chasse & pêche aux carnassiers, rivière Creuse<br>
+🌍 Voyages nordiques — Norvège, Islande, Écosse, Suède, Dolomites<br>
+💻 Développement web — projets perso & micro-entreprise<br><br>
+<i style="color:#8aaa70">Originaire du sud-est de la Creuse, ayant grandi sur le plateau creusois, je connais intimement ces territoires ruraux — leurs atouts et l'attachement profond qu'ils inspirent. Valoriser la Haute-Corrèze, c'est aussi valoriser ce que je suis.</i><br><br>
+<div class="t">Rugby R3</div><div class="t">Photo nature</div>
+<div class="t">Chasse & pêche</div><div class="t">Voyages nordiques</div>`
   },
-];
-
-// ═══════════════════════════════════════════════════════
-//  ENGINE
-// ═══════════════════════════════════════════════════════
-const TILE = 48;
-const MAP_W = 30, MAP_H = 26;
-
-// Tile types
-const T = { GRASS:0, GRASS2:1, GRASS3:2, WATER:3, WATER2:4,
-            FOREST:5, FOREST2:6, HILL:7, ROAD:8, DIRT:9,
-            FLOWER:10, PINE:11, SHRUB:12, REEDS:13 };
-
-// Walkable tiles
-const WALKABLE = new Set([T.GRASS,T.GRASS2,T.GRASS3,T.ROAD,T.DIRT,T.FLOWER,T.SHRUB]);
-
-// Map layout (30 wide, 26 tall)
-function buildMap() {
-  const m = [];
-  for(let r=0;r<MAP_H;r++){
-    m[r]=[];
-    for(let c=0;c<MAP_W;c++) m[r][c]=T.GRASS;
-  }
-
-  // Background grass variation (noise-ish)
-  const g2=[{r:1,c:2},{r:1,c:8},{r:2,c:15},{r:3,c:22},{r:4,c:5},{r:5,c:18},{r:6,c:11},{r:7,c:3},{r:7,c:25},{r:8,c:17},{r:9,c:7},{r:10,c:20},{r:11,c:2},{r:11,c:13},{r:12,c:8},{r:13,c:19},{r:14,c:1},{r:15,c:10},{r:16,c:24},{r:17,c:6},{r:18,c:21},{r:19,c:3},{r:20,c:14},{r:21,c:9},{r:22,c:18},{r:23,c:4},{r:24,c:12}];
-  g2.forEach(({r,c})=>{ if(r<MAP_H&&c<MAP_W) m[r][c]=T.GRASS2; });
-  const g3=[{r:2,c:6},{r:4,c:17},{r:6,c:2},{r:8,c:12},{r:10,c:5},{r:12,c:22},{r:14,c:9},{r:16,c:3},{r:18,c:16},{r:20,c:7},{r:22,c:24},{r:24,c:1}];
-  g3.forEach(({r,c})=>{ if(r<MAP_H&&c<MAP_W) m[r][c]=T.GRASS3; });
-  const fl=[{r:3,c:9},{r:5,c:14},{r:9,c:4},{r:13,c:11},{r:17,c:8},{r:21,c:13},{r:23,c:20}];
-  fl.forEach(({r,c})=>{ if(r<MAP_H&&c<MAP_W) m[r][c]=T.FLOWER; });
-
-  // Route principale (chemin de terre en bas) — horizontal row 7
-  for(let c=2;c<28;c++) m[7][c]=T.ROAD;
-  // Chemin vertical qui monte
-  for(let r=2;r<7;r++) m[r][14]=T.ROAD;
-  for(let r=7;r<22;r++) m[r][14]=T.ROAD;
-  // Chemin lateral
-  for(let c=5;c<14;c++) m[14][c]=T.ROAD;
-  for(let c=14;c<22;c++) m[17][c]=T.ROAD;
-  for(let c=5;c<14;c++) m[20][c]=T.ROAD;
-
-  // Rivière — ondule en diagonale rive droite
-  for(let r=0;r<MAP_H;r++){
-    let cstart = Math.max(0, 27 - Math.floor(r*0.3));
-    for(let c=cstart;c<Math.min(MAP_W,cstart+2);c++){
-      m[r][c]=T.WATER;
-      if(c+1<MAP_W) m[r][c+1]=T.WATER2;
-    }
-  }
-
-  // Étang — coin bas gauche
-  const pond=[[19,1],[19,2],[19,3],[20,1],[20,2],[20,3],[20,4],[21,1],[21,2],[21,3],[22,2],[22,3]];
-  pond.forEach(([r,c])=>{ m[r][c]=T.WATER; });
-  [[19,4],[21,4],[22,1],[22,4],[18,2],[18,3]].forEach(([r,c])=>{ m[r][c]=T.REEDS; });
-
-  // Forêt — coins et bords
-  const forest_tiles=[];
-  for(let r=0;r<4;r++) for(let c=0;c<6;c++) forest_tiles.push([r,c]);
-  for(let r=0;r<6;r++) for(let c=24;c<28;c++) if(c<MAP_W) forest_tiles.push([r,c]);
-  for(let r=21;r<MAP_H;r++) for(let c=23;c<MAP_W;c++) if(r<MAP_H) forest_tiles.push([r,c]);
-  for(let r=10;r<15;r++) for(let c=0;c<4;c++) forest_tiles.push([r,c]);
-  forest_tiles.forEach(([r,c])=>{
-    if(r<MAP_H&&c<MAP_W){ m[r][c]=(r+c)%2===0?T.FOREST:T.FOREST2; }
-  });
-
-  // Collines (non franchissables) — ligne du fond en haut
-  for(let c=0;c<MAP_W;c++) m[0][c]=T.HILL;
-  for(let c=6;c<18;c++) m[1][c]=T.HILL;
-
-  // Buissons épars
-  const shrubs=[{r:6,c:4},{r:8,c:20},{r:10,c:8},{r:12,c:25},{r:16,c:5},{r:18,c:11},{r:22,c:7}];
-  shrubs.forEach(({r,c})=>{ if(r<MAP_H&&c<MAP_W&&WALKABLE.has(m[r][c])) m[r][c]=T.SHRUB; });
-
-  return m;
-}
-
-let MAP = buildMap();
-
-// Place POI tiles as non-walkable markers (handled separately)
-const POI_MAP = {};
-POIS.forEach(p => POI_MAP[`${p.y},${p.x}`] = p);
-
-// Player
-let player = { x:14.5, y:7.5, dir:2, moving:false, frame:0, frameTimer:0 };
-const SPEED = 3.5;
-let keys = {};
-let nearPOI = null;
-let modalOpen = false;
-let camX=0, camY=0;
-let animTick=0;
-
-// ─── CANVAS SETUP ────────────────────────────────────────────────────────────
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-ctx.imageSmoothingEnabled = false;
-
-function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resize);
-resize();
-
-// ─── DRAW HELPERS ────────────────────────────────────────────────────────────
-function px(x,y,size=1){ return {x: Math.round(x*size), y: Math.round(y*size)}; }
-
-// Colors palette
-const PAL = {
-  grass:     ['#5a8f3c','#4e7e33','#62a042'],
-  grass2:    ['#6a9f42','#5a8c38','#72b048'],
-  grass3:    ['#4a7a30','#3e6828','#52883a'],
-  flower:    ['#6a9f42','#ffd700','#ff69b4'],
-  water:     ['#2d6fa3','#3a82bb','#1e5a8a'],
-  water2:    ['#3a82bb','#4c95ce','#2d6fa3'],
-  hill:      ['#7a9a5a','#8aaa68','#6a8a4e'],
-  forest:    ['#1e4a20','#2a5c28','#164018'],
-  forest2:   ['#164018','#1e4a20','#12360c'],
-  road:      ['#b09060','#c0a070','#a08050'],
-  dirt:      ['#9a7848','#aa8858','#8a6838'],
-  shrub:     ['#2e6818','#3a7a22','#224e10'],
-  reeds:     ['#5a8a2a','#7aaa3a','#4a7a1a'],
-  pine_trunk:['#5a3a20'],
-  pine_leaf: ['#1a4a1a','#2a6a2a','#0e3a0e'],
-  poi_sign:  ['#8B4513','#A0522D','#6B3410'],
-  poi_post:  ['#5C3317'],
 };
 
-function drawTile(cx,cy,type,c,r){
-  const W=TILE, H=TILE*0.5, D=TILE*0.15;
-  // Top face
-  let cols;
-  switch(type){
-    case T.GRASS:  cols=PAL.grass;  break;
-    case T.GRASS2: cols=PAL.grass2; break;
-    case T.GRASS3: cols=PAL.grass3; break;
-    case T.FLOWER: cols=PAL.flower; break;
-    case T.WATER:  cols=PAL.water;  break;
-    case T.WATER2: cols=PAL.water2; break;
-    case T.HILL:   cols=PAL.hill;   break;
-    case T.FOREST: cols=PAL.forest; break;
-    case T.FOREST2:cols=PAL.forest2;break;
-    case T.ROAD:   cols=PAL.road;   break;
-    case T.DIRT:   cols=PAL.dirt;   break;
-    case T.SHRUB:  cols=PAL.shrub;  break;
-    case T.REEDS:  cols=PAL.reeds;  break;
-    default:       cols=PAL.grass;
-  }
-
-  // Isometric top face (rhombus)
-  const hw = W/2, hh = H/2;
-  ctx.beginPath();
-  ctx.moveTo(cx,     cy-hh);
-  ctx.lineTo(cx+hw,  cy);
-  ctx.lineTo(cx,     cy+hh);
-  ctx.lineTo(cx-hw,  cy);
-  ctx.closePath();
-  ctx.fillStyle = cols[0];
-  ctx.fill();
-
-  // Pixel details
-  if(type===T.WATER||type===T.WATER2){
-    const wave = Math.sin(animTick*0.04+(c+r)*0.8)*2;
-    ctx.fillStyle='rgba(255,255,255,0.12)';
-    ctx.beginPath();
-    ctx.ellipse(cx-5,cy-2+wave,8,2,0,0,Math.PI*2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(cx+6,cy+3-wave,6,2,0,0,Math.PI*2);
-    ctx.fill();
-  }
-  if(type===T.FLOWER){
-    ctx.fillStyle='#ffd700';
-    ctx.fillRect(cx-2,cy-4,3,3);
-    ctx.fillStyle='#ff69b4';
-    ctx.fillRect(cx+6,cy-1,3,3);
-    ctx.fillStyle='#ffffff';
-    ctx.fillRect(cx-8,cy+1,3,3);
-  }
-  if(type===T.ROAD){
-    ctx.fillStyle='rgba(0,0,0,0.1)';
-    ctx.fillRect(cx-4,cy-1,8,2);
-  }
-
-  // Left face depth
-  if(type!==T.WATER&&type!==T.WATER2&&type!==T.HILL){
-    ctx.beginPath();
-    ctx.moveTo(cx-hw, cy);
-    ctx.lineTo(cx,    cy+hh);
-    ctx.lineTo(cx,    cy+hh+D);
-    ctx.lineTo(cx-hw, cy+D);
-    ctx.closePath();
-    ctx.fillStyle = cols[1]||'rgba(0,0,0,0.2)';
-    ctx.fill();
-    // Right face
-    ctx.beginPath();
-    ctx.moveTo(cx, cy+hh);
-    ctx.lineTo(cx+hw, cy);
-    ctx.lineTo(cx+hw, cy+D);
-    ctx.lineTo(cx, cy+hh+D);
-    ctx.closePath();
-    ctx.fillStyle = cols[2]||'rgba(0,0,0,0.3)';
-    ctx.fill();
-  }
-
-  // Forest trees on top
-  if(type===T.FOREST||type===T.FOREST2){
-    drawPineTree(cx, cy-hh+2);
-  }
-  if(type===T.SHRUB){
-    drawShrub(cx,cy-hh+4);
-  }
-  if(type===T.REEDS){
-    drawReeds(cx,cy-hh+2);
-  }
-  if(type===T.HILL){
-    ctx.fillStyle=PAL.hill[0];
-    ctx.beginPath();
-    ctx.moveTo(cx-hw,cy);ctx.lineTo(cx+hw,cy);ctx.lineTo(cx,cy-hh*2.5);ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle=PAL.hill[1];
-    ctx.beginPath();
-    ctx.moveTo(cx-hw,cy);ctx.lineTo(cx,cy-hh*1.2);ctx.lineTo(cx,cy-hh*2.5);ctx.closePath();
-    ctx.fill();
-  }
+// ═══════════════════════════════════════════════
+// TEXTURES
+// ═══════════════════════════════════════════════
+function makeVilleTex(){
+  const W=512,H=256,cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#003399';c.fillRect(0,0,W,H);
+  c.fillStyle='#f2f2f2';c.fillRect(10,10,W-20,H-20);
+  c.fillStyle='#cc0000';c.fillRect(10,H-50,W-20,40);
+  c.fillStyle='#003399';c.font='bold 42px Georgia';c.textAlign='center';
+  c.fillText('HAUTE-CORRÈZE',W/2,88);
+  c.font='bold 34px Georgia';c.fillText('COMMUNAUTÉ',W/2,136);
+  c.fillStyle='#fff';c.font='italic 18px Georgia';
+  c.fillText('CV Interactif · Marien Bournicon',W/2,H-16);
+  return new THREE.CanvasTexture(cv);
 }
 
-function drawPineTree(cx,cy){
-  // trunk
-  ctx.fillStyle=PAL.pine_trunk[0];
-  ctx.fillRect(cx-2,cy+4,4,8);
-  // layers
-  const layers=[{w:10,h:8,y:0},{w:14,h:7,y:5},{w:18,h:7,y:10}];
-  layers.forEach(({w,h,y},i)=>{
-    ctx.fillStyle=PAL.pine_leaf[i%3];
-    ctx.beginPath();
-    ctx.moveTo(cx,cy-y);
-    ctx.lineTo(cx-w,cy-y+h);
-    ctx.lineTo(cx+w,cy-y+h);
-    ctx.closePath();
-    ctx.fill();
+function makeWoodSign(label){
+  const W=512,H=200,cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  // Fond bois
+  c.fillStyle='#6b3a10';c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(.5,'rgba(255,200,100,.07)');g.addColorStop(1,'rgba(0,0,0,.2)');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  // Lignes planches
+  for(let y=0;y<H;y+=28){c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,y,W,1);}
+  // Bordure
+  c.strokeStyle='#3a1a04';c.lineWidth=10;c.strokeRect(5,5,W-10,H-10);
+  c.strokeStyle='#c08040';c.lineWidth=3;c.strokeRect(9,9,W-18,H-18);
+  // Texte centré
+  c.fillStyle='#fff3c8';
+  c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=6;c.shadowOffsetX=2;c.shadowOffsetY=2;
+  c.font='bold 58px Georgia';c.textAlign='center';
+  // Mesure pour adapter la taille
+  let fs=58;
+  while(c.measureText(label).width>W-60 && fs>24){fs-=2;c.font=`bold ${fs}px Georgia`;}
+  c.fillText(label,W/2,H/2+fs*.38);
+  return new THREE.CanvasTexture(cv);
+}
+
+// ═══════════════════════════════════════════════
+// ENGINE
+// ═══════════════════════════════════════════════
+let scene,camera,renderer,clock;
+let yaw=0,pitch=0,locked=false,panelOpen=false;
+let moveF=false,moveB=false,moveL=false,moveR=false;
+const interactables=[];
+const colliders=[];
+let nearObj=null,t=0;
+
+// Layout: 4 bâtiments à R=20 aux 4 points cardinaux
+// N=Bureau(exp), E=École(formation), S=Atelier(compétences), W=Rugby(hobbies)
+// Entre chaque : forêt NW+SW, eau NE+SE
+const RING=20;
+const BUILDINGS=[
+  {key:'experiences', angle:180, label:'Expériences', type:'bureau'},
+  {key:'formation',   angle:90,  label:'Formations',  type:'ecole'},
+  {key:'competences', angle:270, label:'Compétences', type:'atelier'},
+  {key:'hobbies',     angle:0,   label:'Hobbies',     type:'rugby'},
+];
+
+function start(){
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('cross').style.display='block';
+  document.getElementById('lck').style.display='block';
+  init3D(); loop(); setupInput();
+}
+
+function init3D(){
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x6aa8c0);
+  scene.fog=new THREE.Fog(0x7ab8cc,28,70);
+
+  camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,120);
+  camera.position.set(0,1.74,0);
+  camera.rotation.order='YXZ';
+
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+  clock=new THREE.Clock();
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0xd8ecc8,.75));
+  scene.add(new THREE.HemisphereLight(0xc8e8b0,0x5a7a30,.5));
+  const sun=new THREE.DirectionalLight(0xfff8e0,1.1);
+  sun.position.set(30,50,20);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.camera.left=sun.shadow.camera.bottom=-50;
+  sun.shadow.camera.right=sun.shadow.camera.top=50;
+  sun.shadow.camera.far=120;sun.shadow.bias=-0.0004;
+  scene.add(sun);
+
+  // Sol
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(120,120),
+    new THREE.MeshLambertMaterial({color:0x4a7a28}));
+  gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;scene.add(gnd);
+
+  // Panneau ville AU CENTRE
+  placeTownSign();
+
+  // 4 bâtiments
+  BUILDINGS.forEach(b=>{
+    const rad=b.angle*Math.PI/180;
+    const bx=Math.sin(rad)*RING, bz=-Math.cos(rad)*RING;
+    placeBuilding(bx,bz,b);
+  });
+
+  // Barrières naturelles entre bâtiments (diagonales)
+  // NW: entre rugby(W) et bureau(N) → forêt
+  placeForestArc(225,315);
+  // SW: entre atelier(S) et rugby(W) → forêt
+  placeForestArc(135,225);
+  // NE: entre bureau(N) et école(E) → lac
+  placeLakeArc(315,45);
+  // SE: entre école(E) et atelier(S) → lac
+  placeLakeArc(45,135);
+
+  // Collines horizon
+  placeHills();
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
   });
 }
 
-function drawShrub(cx,cy){
-  ctx.fillStyle='#2a6018';
-  ctx.beginPath();ctx.ellipse(cx,cy,9,6,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#3a7828';
-  ctx.beginPath();ctx.ellipse(cx-3,cy-2,6,4,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#4a9030';
-  ctx.beginPath();ctx.ellipse(cx+2,cy-1,5,3.5,0,0,Math.PI*2);ctx.fill();
-}
-
-function drawReeds(cx,cy){
-  ctx.strokeStyle='#6aaa30';ctx.lineWidth=2;
-  [[-6,0],[0,-4],[6,2],[-3,3]].forEach(([dx,dy])=>{
-    ctx.beginPath();
-    ctx.moveTo(cx+dx,cy+12+dy);
-    ctx.lineTo(cx+dx,cy+2+dy);
-    ctx.stroke();
-    ctx.fillStyle='#8aca40';
-    ctx.beginPath();ctx.ellipse(cx+dx,cy+2+dy,2,4,Math.PI*0.2,0,Math.PI*2);ctx.fill();
+// ═══════════════════════════════════════════════
+// TOWN SIGN — au centre (0,0)
+// ═══════════════════════════════════════════════
+function placeTownSign(){
+  const g=new THREE.Group();
+  g.position.set(0,0,0);
+  // Poteaux : hauteur=1.38, s'arrêtent à y=1.38 (bas du panneau à y=1.35)
+  const pm=new THREE.MeshLambertMaterial({color:0x999999});
+  [-0.56,0.56].forEach(dx=>{
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,1.35,8),pm);
+    p.position.set(dx,0.675,0);p.castShadow=true;g.add(p);
   });
+  const brd=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.3,.09),
+    new THREE.MeshLambertMaterial({map:makeVilleTex()}));
+  brd.position.set(0,2.0,0);brd.castShadow=true;g.add(brd);
+  addGlow(g,0,3.4,0,0xffdd44);
+  g.userData={key:'accueil',isBillboard:true};
+  interactables.push(g);
+  scene.add(g);
 }
 
-function isoXY(c,r){
-  const hw=TILE/2, hh=TILE/4;
-  return {
-    x: (c - r) * hw,
-    y: (c + r) * hh
-  };
+// ═══════════════════════════════════════════════
+// BUILDINGS
+// ═══════════════════════════════════════════════
+function placeBuilding(bx,bz,cfg){
+  const faceAngle=Math.atan2(-bx,-bz); // face vers 0,0
+
+  if(cfg.type==='bureau')    makeBureau(bx,bz,faceAngle,cfg);
+  if(cfg.type==='ecole')     makeEcole(bx,bz,faceAngle,cfg);
+  if(cfg.type==='atelier')   makeAtelier(bx,bz,faceAngle,cfg);
+  if(cfg.type==='rugby')     makeRugby(bx,bz,faceAngle,cfg);
 }
 
-function drawPOISign(cx,cy,poi,isnear){
-  // post
-  ctx.fillStyle=PAL.poi_post[0];
-  ctx.fillRect(cx-2, cy-36, 4, 30);
-  // board
-  const bw=50,bh=28;
-  ctx.fillStyle=isnear?'#d4a843':PAL.poi_sign[0];
-  ctx.fillRect(cx-bw/2, cy-36-bh, bw, bh);
-  // border
-  ctx.strokeStyle=isnear?'#fff':'#6B3410';
-  ctx.lineWidth=isnear?2:1;
-  ctx.strokeRect(cx-bw/2, cy-36-bh, bw, bh);
-  // icon
-  ctx.font=`${isnear?16:14}px sans-serif`;
-  ctx.textAlign='center';
-  ctx.fillText(poi.icon, cx, cy-36-bh/2+6);
-
-  if(isnear){
-    ctx.fillStyle='#fff';
-    ctx.font='bold 6px sans-serif';
-    ctx.fillText('LIRE', cx, cy-36-bh+8);
-  }
-}
-
-function drawTownSign(cx,cy,isnear){
-  // Panneau blanc style France avec bande rouge en bas
-  const bw=110, bh=52;
-  // cadre bleu foncé
-  ctx.fillStyle='#003380';
-  ctx.fillRect(cx-bw/2-4, cy-80-4, bw+8, bh+8);
-  // fond blanc
-  ctx.fillStyle='#f0f0f0';
-  ctx.fillRect(cx-bw/2, cy-80, bw, bh);
-  // barre rouge bas
-  ctx.fillStyle='#cc0000';
-  ctx.fillRect(cx-bw/2, cy-80+bh-12, bw, 12);
-
-  // texte principal
-  ctx.fillStyle='#003380';
-  ctx.font='bold 8px sans-serif';
-  ctx.textAlign='center';
-  ctx.fillText('HAUTE-CORRÈZE', cx, cy-80+14);
-  ctx.fillText('COMMUNAUTÉ', cx, cy-80+26);
-  ctx.font='6px sans-serif';
-  ctx.fillStyle='#555';
-  ctx.fillText('CV Interactif', cx, cy-80+40);
+// ── Panneau bois devant bâtiment ──────────────
+function placeWoodSign(bx,bz,faceAngle,label,key,signDist){
+  const g=new THREE.Group();
+  // Position devant le bâtiment (entre bâtiment et centre)
+  const sx=bx+Math.sin(faceAngle)*signDist;
+  const sz=bz+Math.cos(faceAngle)*signDist;  // faceAngle pointe vers centre
+  g.position.set(sx,0,sz);
+  g.rotation.y=faceAngle;
 
   // Poteau
-  ctx.fillStyle='#808080';
-  ctx.fillRect(cx-3, cy-80+bh, 6, 28);
+  const pm=new THREE.MeshLambertMaterial({color:0x5a3010});
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,2.1,7),pm);
+  post.position.set(0,1.05,0);post.castShadow=true;g.add(post);
+  // Panneau bois avec texte
+  const brd=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.1,.1),
+    new THREE.MeshLambertMaterial({map:makeWoodSign(label)}));
+  brd.position.set(0,2.2,0);brd.castShadow=true;g.add(brd);
+  addGlow(g,0,3.15,0,0x88ff44);
 
-  if(isnear){
-    ctx.fillStyle='#ffd700';
-    ctx.font='bold 7px sans-serif';
-    ctx.fillText('▶ ESPACE', cx, cy+4);
-  }
+  g.userData={key};
+  interactables.push(g);
+  colliders.push({cx:sx,cz:sz,hw:1.4,hd:.7});
+  scene.add(g);
 }
 
-function drawPlayer(cx,cy){
-  const f = player.moving ? Math.floor(animTick/6)%4 : 0;
-  const bob = player.moving ? Math.sin(animTick*0.3)*2 : 0;
-  const py2 = cy + bob;
-
-  // Shadow
-  ctx.fillStyle='rgba(0,0,0,0.25)';
-  ctx.beginPath();ctx.ellipse(cx,cy+2,10,4,0,0,Math.PI*2);ctx.fill();
-
-  // Body
-  ctx.fillStyle='#2255aa';
-  ctx.fillRect(cx-6, py2-22, 12, 14);
-
-  // Head
-  ctx.fillStyle='#f4c38a';
-  ctx.fillRect(cx-5, py2-34, 10, 10);
-
-  // Hair
-  ctx.fillStyle='#5a3010';
-  ctx.fillRect(cx-5, py2-34, 10, 4);
-
-  // Eyes
-  ctx.fillStyle='#000';
-  if(player.dir===2||player.dir===3){
-    ctx.fillRect(cx-3,py2-28,2,2);
-    ctx.fillRect(cx+1,py2-28,2,2);
-  }
-
-  // Legs (animated)
-  ctx.fillStyle='#1a3060';
-  if(player.moving){
-    const legA = Math.sin(animTick*0.35)*5;
-    ctx.fillRect(cx-5, py2-8, 5, 10+legA);
-    ctx.fillRect(cx+1, py2-8, 4, 10-legA);
-  } else {
-    ctx.fillRect(cx-5, py2-8, 5, 10);
-    ctx.fillRect(cx+1, py2-8, 4, 10);
-  }
-
-  // Shoes
-  ctx.fillStyle='#3a2010';
-  if(player.moving){
-    const legA = Math.sin(animTick*0.35)*5;
-    ctx.fillRect(cx-6, py2+2+legA, 6, 3);
-    ctx.fillRect(cx+1, py2+2-legA, 5, 3);
-  } else {
-    ctx.fillRect(cx-6, py2+2, 6, 3);
-    ctx.fillRect(cx+1, py2+2, 5, 3);
-  }
-
-  // Arms
-  ctx.fillStyle='#1a3060';
-  if(player.moving){
-    const armA = Math.sin(animTick*0.35)*6;
-    ctx.fillRect(cx-10, py2-20+armA, 4, 10);
-    ctx.fillRect(cx+6, py2-20-armA, 4, 10);
-  } else {
-    ctx.fillRect(cx-10, py2-20, 4, 10);
-    ctx.fillRect(cx+6, py2-20, 4, 10);
-  }
+// ── BUREAU ─────────────────────────────────────
+function makeBureau(bx,bz,fa,cfg){
+  const g=new THREE.Group();
+  g.position.set(bx,0,bz);g.rotation.y=fa;
+  const w=8,h=5,d=5.5;
+  const wm=new THREE.MeshLambertMaterial({color:0x3a5a7a});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wm);
+  body.position.set(0,h/2,0);body.castShadow=true;body.receiveShadow=true;g.add(body);
+  // Toit plat + acrotère
+  const rm=new THREE.MeshLambertMaterial({color:0x1a2a3a});
+  g.add(box(w+.5,.4,d+.5,0,h+.2,0,rm));
+  // Grande baie vitrée
+  const gm=new THREE.MeshLambertMaterial({color:0x88ccee,transparent:true,opacity:.72});
+  g.add(box(w-.6,1.6,.09,0,h*.62,d/2+.01,gm));
+  // Montants vitre
+  const fm=new THREE.MeshLambertMaterial({color:0xaad4f0});
+  [-w*.25,0,w*.25].forEach(fx=>g.add(box(.08,1.6,.12,fx,h*.62,d/2+.02,fm)));
+  // Porte double
+  const dm=new THREE.MeshLambertMaterial({color:0x111a28});
+  g.add(box(.82,1.95,.13,-.45,.975,d/2+.02,dm));
+  g.add(box(.82,1.95,.13, .45,.975,d/2+.02,dm));
+  colliders.push({cx:bx,cz:bz,hw:w/2+.8,hd:d/2+.8});
+  scene.add(g);
+  placeWoodSign(bx,bz,fa,'Expériences',cfg.key, d/2+2.5);
 }
 
-// ─── RENDER ──────────────────────────────────────────────────────────────────
-function render(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  // Sky gradient
-  const grad = ctx.createLinearGradient(0,0,0,canvas.height*0.4);
-  grad.addColorStop(0,'#5a7fa8');
-  grad.addColorStop(0.4,'#7aa0c0');
-  grad.addColorStop(1,'#a0c4d8');
-  ctx.fillStyle=grad;
-  ctx.fillRect(0,0,canvas.width,canvas.height*0.6);
-
-  // Clouds
-  drawClouds();
-
-  // Camera follows player
-  const isoPlayer = isoXY(player.x, player.y);
-  camX = canvas.width/2 - isoPlayer.x;
-  camY = canvas.height/2 - isoPlayer.y + 40;
-
-  ctx.save();
-  ctx.translate(camX, camY);
-
-  // Draw tiles sorted by iso depth
-  const drawOrder = [];
-  for(let r=0;r<MAP_H;r++){
-    for(let c=0;c<MAP_W;c++){
-      const iso = isoXY(c,r);
-      drawOrder.push({c,r,iso,type:MAP[r][c]});
-    }
-  }
-  // Sort: lower r+c drawn first (painter's algo for iso)
-  drawOrder.sort((a,b)=>(a.r+a.c)-(b.r+b.c));
-
-  const playerKey = `${Math.round(player.y)},${Math.round(player.x)}`;
-
-  drawOrder.forEach(({c,r,iso,type})=>{
-    const cx2 = iso.x;
-    const cy2 = iso.y;
-    drawTile(cx2,cy2,type,c,r);
-
-    // Draw POI signs on top of their tile
-    const key=`${r},${c}`;
-    if(POI_MAP[key]){
-      const poi=POI_MAP[key];
-      const near=nearPOI===poi;
-      if(poi.id==='panneau_ville'){
-        drawTownSign(cx2,cy2,near);
-      } else {
-        drawPOISign(cx2,cy2,poi,near);
-      }
-    }
-
-    // Draw player when at this iso depth
-    const pIso = isoXY(player.x, player.y);
-    if(Math.round(player.x)===c && Math.round(player.y)===r){
-      drawPlayer(pIso.x, pIso.y);
-    }
+// ── ÉCOLE ──────────────────────────────────────
+function makeEcole(bx,bz,fa,cfg){
+  const g=new THREE.Group();
+  g.position.set(bx,0,bz);g.rotation.y=fa;
+  const wm=new THREE.MeshLambertMaterial({color:0xe8d8a0});
+  // Corps
+  g.add(box(10,5,6,0,2.5,0,wm,true));
+  // Ailes
+  const wingm=new THREE.MeshLambertMaterial({color:0xdcc890});
+  [-1,1].forEach(s=>{
+    g.add(box(3,3.5,4.5,s*6.5,1.75,0,wingm,true));
+    const wr=new THREE.Mesh(new THREE.ConeGeometry(2.5,1.6,4),
+      new THREE.MeshLambertMaterial({color:0x5a3a80}));
+    wr.position.set(s*6.5,3.5+.8,0);wr.rotation.y=Math.PI/4;wr.castShadow=true;g.add(wr);
   });
-
-  ctx.restore();
+  // Fronton
+  const rfm=new THREE.MeshLambertMaterial({color:0x5a3a80});
+  g.add(box(10.3,.4,6.2,0,5.2,0,rfm));
+  const tri=new THREE.Mesh(new THREE.ConeGeometry(5.5,2.2,4),rfm);
+  tri.position.set(0,6.3,0);tri.rotation.y=Math.PI/4;tri.castShadow=true;g.add(tri);
+  // Colonnes
+  const cm=new THREE.MeshLambertMaterial({color:0xf8f0d8});
+  [-3,0,3].forEach(cx=>{
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,5,8),cm);
+    col.position.set(cx,2.5,3.06);col.castShadow=true;g.add(col);
+  });
+  // Porte
+  g.add(box(1.2,2,.14,0,1,3.08,new THREE.MeshLambertMaterial({color:0x3a2060})));
+  // Fenêtres
+  const winm=new THREE.MeshLambertMaterial({color:0x88c4e8,transparent:true,opacity:.85});
+  [[-3.8,3.2],[3.8,3.2],[-3.8,1.8],[3.8,1.8]].forEach(([wx,wy])=>g.add(box(.9,.8,.12,wx,wy,3.07,winm)));
+  // Collider large pour l'école (corps + ailes)
+  colliders.push({cx:bx,cz:bz,hw:9.5,hd:4.2});
+  scene.add(g);
+  placeWoodSign(bx,bz,fa,'Formations',cfg.key, 4.5);
 }
 
-function drawClouds(){
-  const clouds=[
-    {x:0.05,y:0.06,w:180,h:40},
-    {x:0.25,y:0.04,w:220,h:50},
-    {x:0.55,y:0.07,w:160,h:38},
-    {x:0.75,y:0.03,w:200,h:45},
-  ];
-  clouds.forEach((cl,i)=>{
-    const ox = (animTick*(0.008+i*0.002))%1;
-    const cx2 = ((cl.x+ox)%1.1)*canvas.width;
-    const cy2 = cl.y*canvas.height;
-    ctx.fillStyle='rgba(255,255,255,0.6)';
-    ctx.beginPath();ctx.ellipse(cx2,cy2,cl.w/2,cl.h/2,0,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.ellipse(cx2-cl.w*0.2,cy2+8,cl.w*0.3,cl.h*0.5,0,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.ellipse(cx2+cl.w*0.25,cy2+5,cl.w*0.25,cl.h*0.45,0,0,Math.PI*2);ctx.fill();
+// ── ATELIER ────────────────────────────────────
+function makeAtelier(bx,bz,fa,cfg){
+  const g=new THREE.Group();
+  g.position.set(bx,0,bz);g.rotation.y=fa;
+  const wm=new THREE.MeshLambertMaterial({color:0x8a5a28});
+  g.add(box(10,3.5,7,0,1.75,0,wm,true));
+  // Toit en bâtière
+  const rm=new THREE.MeshLambertMaterial({color:0x4a2808});
+  const rL=new THREE.Mesh(new THREE.BoxGeometry(10.4,.25,4.4),rm);
+  rL.position.set(0,3.6,-1);rL.rotation.x=-.38;rL.castShadow=true;g.add(rL);
+  const rR=new THREE.Mesh(new THREE.BoxGeometry(10.4,.25,4.4),rm);
+  rR.position.set(0,3.6,1);rR.rotation.x=.38;g.add(rR);
+  // Grande porte garage
+  const gm=new THREE.MeshLambertMaterial({color:0x3a2008});
+  g.add(box(3.5,2.6,.15,0,1.3,3.57,gm));
+  const gridm=new THREE.MeshLambertMaterial({color:0x6a4018});
+  for(let i=0;i<4;i++) g.add(box(3.4,.06,.12,0,.5+i*.58,3.6,gridm));
+  // Fenêtres latérales
+  const winm=new THREE.MeshLambertMaterial({color:0x88c4e8,transparent:true,opacity:.8});
+  [[-3.8,2.2],[3.8,2.2]].forEach(([wx,wy])=>g.add(box(1.4,1.0,.12,wx,wy,3.57,winm)));
+  colliders.push({cx:bx,cz:bz,hw:5.8,hd:4.5});
+  scene.add(g);
+  placeWoodSign(bx,bz,fa,'Compétences',cfg.key, 4.5);
+}
+
+// ── RUGBY (hobbies) ────────────────────────────
+function makeRugby(bx,bz,fa,cfg){
+  const g=new THREE.Group();
+  g.position.set(bx,0,bz);g.rotation.y=fa;
+  // Podium
+  const pm=new THREE.MeshLambertMaterial({color:0x3a2a5a});
+  g.add(box(6,0.35,6,0,.175,0,pm,true));
+  // Colonnettes d'angle (style mini-stade)
+  const cm=new THREE.MeshLambertMaterial({color:0x5a4a8a});
+  [[-2.5,2.5],[-2.5,-2.5],[2.5,2.5],[2.5,-2.5]].forEach(([cx,cz])=>{
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,3.5,8),cm);
+    col.position.set(cx,1.75+.35,cz);g.add(col);
+  });
+  // Banderole entre colonnettes (front)
+  const bm=new THREE.MeshLambertMaterial({color:0x8a6ab0});
+  g.add(box(5,.25,.08,0,3.4,2.5,bm));
+  // Ballon
+  const ballm=new THREE.MeshLambertMaterial({color:0x8b3a0a});
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),ballm);
+  ball.scale.set(.7,1,.7);ball.position.set(0,2.0,0);ball.castShadow=true;g.add(ball);
+  // Coutures
+  const sm=new THREE.MeshLambertMaterial({color:0xf0e0c0});
+  const sv=new THREE.Mesh(new THREE.TorusGeometry(.7,.026,8,32),sm);
+  sv.position.set(0,2.0,0);sv.scale.y=1.4;g.add(sv);
+  const sh=new THREE.Mesh(new THREE.TorusGeometry(.52,.026,8,32),sm);
+  sh.rotation.x=Math.PI/2;sh.position.set(0,2.0,0);g.add(sh);
+  // Lacets
+  const lm=new THREE.MeshLambertMaterial({color:0xf5e8d0});
+  for(let i=-1;i<=1;i++) g.add(box(.06,.22,.06,.01,2.0+i*.18,.71,lm));
+  // Poteaux de rugby
+  const potm=new THREE.MeshLambertMaterial({color:0xf0e040});
+  const pbase=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),potm);
+  pbase.position.set(0,2.5+.35,-2.5);g.add(pbase);
+  [-1.2,1.2].forEach(dx=>{
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.5,8),potm);
+    arm.rotation.z=Math.PI/2;arm.position.set(dx,5.0+.35,-2.5);g.add(arm);
+    const up=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.8,8),potm);
+    up.position.set(dx,6.1+.35,-2.5);g.add(up);
+  });
+  g.userData.ball=ball;g.userData.isBall=true;
+  colliders.push({cx:bx,cz:bz,hw:4,hd:4});
+  scene.add(g);
+  placeWoodSign(bx,bz,fa,'Hobbies',cfg.key, 3.8);
+}
+
+// ═══════════════════════════════════════════════
+// NATURE BORDERS
+// ═══════════════════════════════════════════════
+function placeForestArc(startDeg,endDeg){
+  // Anneau d'arbres entre startDeg et endDeg
+  let a=startDeg;
+  while(a<=endDeg){
+    const rad=a*Math.PI/180;
+    // Deux rangées
+    [21,26,31].forEach(r=>{
+      const jx=(Math.random()-.5)*2, jz=(Math.random()-.5)*2;
+      const tx=Math.sin(rad)*r+jx, tz=-Math.cos(rad)*r+jz;
+      addTree(tx,tz,.65+Math.random()*.7);
+    });
+    // Colliders
+    const r=21;
+    colliders.push({cx:Math.sin(rad)*r,cz:-Math.cos(rad)*r,hw:3.5,hd:3.5});
+    a+=10;
+  }
+}
+
+function placeLakeArc(startDeg,endDeg){
+  const wm=new THREE.MeshLambertMaterial({color:0x2d7aaf,transparent:true,opacity:.88});
+  // Patches d'eau
+  let a=startDeg;
+  while(a<=endDeg){
+    const rad=a*Math.PI/180;
+    [21,25.5,30].forEach(r=>{
+      const jx=(Math.random()-.5)*2, jz=(Math.random()-.5)*2;
+      const wx=Math.sin(rad)*r+jx, wz=-Math.cos(rad)*r+jz;
+      const m=new THREE.Mesh(new THREE.CircleGeometry(3.2+Math.random()*.8,12),wm.clone());
+      m.rotation.x=-Math.PI/2;m.position.set(wx,-.04,wz);scene.add(m);
+      colliders.push({cx:wx,cz:wz,hw:3.8,hd:3.8});
+    });
+    a+=13;
+  }
+  // Quelques roseaux
+  let a2=startDeg+5;
+  while(a2<=endDeg-5){
+    const rad=a2*Math.PI/180;
+    const r=21;
+    addReeds(Math.sin(rad)*r,-Math.cos(rad)*r);
+    a2+=18;
+  }
+}
+
+function addReeds(x,z){
+  const rm=new THREE.MeshLambertMaterial({color:0x6aaa30,side:THREE.DoubleSide});
+  for(let i=0;i<5;i++){
+    const h=.55+Math.random()*.45;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.18,h),rm);
+    m.position.set(x+(Math.random()-.5)*.9,h/2,z+(Math.random()-.5)*.9);
+    m.rotation.y=Math.random()*Math.PI;scene.add(m);
+  }
+}
+
+function addTree(x,z,s=1){
+  const th=4.5*s;
+  const tk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.3*s,th*.48,6),
+    new THREE.MeshLambertMaterial({color:0x4a2e18}));
+  tk.position.set(x,th*.24,z);tk.castShadow=true;scene.add(tk);
+  [{y:.26,r:1.7,h:.44,c:0x1a4a1a},{y:.48,r:1.3,h:.38,c:0x236022},
+   {y:.66,r:.9,h:.34,c:0x2a7030},{y:.82,r:.5,h:.24,c:0x308038}
+  ].forEach(({y,r,h,c})=>{
+    const m=new THREE.Mesh(new THREE.ConeGeometry(r*s,h*th,7),
+      new THREE.MeshLambertMaterial({color:c}));
+    m.position.set(x,y*th,z);m.castShadow=true;scene.add(m);
   });
 }
 
-// ─── GAME LOGIC ──────────────────────────────────────────────────────────────
-function canWalk(nx,ny){
-  const c=Math.floor(nx), r=Math.floor(ny);
-  if(c<0||c>=MAP_W||r<0||r>=MAP_H) return false;
-  if(!WALKABLE.has(MAP[r][c])) return false;
-  // Can't walk on POI tile
-  const key=`${r},${c}`;
-  if(POI_MAP[key]) return false;
-  return true;
-}
-
-function findNearPOI(){
-  const px2=player.x, py2=player.y;
-  for(const poi of POIS){
-    const dx=Math.abs(poi.x-px2), dy=Math.abs(poi.y-py2);
-    if(dx<1.6&&dy<1.6) return poi;
-  }
-  return null;
-}
-
-function update(dt){
-  if(modalOpen) return;
-  animTick++;
-
-  let dx=0,dy=0;
-  if(keys['ArrowLeft']||keys['KeyA'])  dx-=1;
-  if(keys['ArrowRight']||keys['KeyD']) dx+=1;
-  if(keys['ArrowUp']||keys['KeyW'])    dy-=1;
-  if(keys['ArrowDown']||keys['KeyS'])  dy+=1;
-
-  const len=Math.sqrt(dx*dx+dy*dy);
-  if(len>0){
-    dx/=len; dy/=len;
-    const spd=SPEED*dt;
-    const nx=player.x+dx*spd;
-    const ny=player.y+dy*spd;
-    if(canWalk(nx,player.y)) player.x=nx;
-    if(canWalk(player.x,ny)) player.y=ny;
-    player.moving=true;
-    // Direction (0=N 1=E 2=S 3=W)
-    if(Math.abs(dx)>Math.abs(dy)) player.dir=dx>0?1:3;
-    else player.dir=dy>0?2:0;
-  } else {
-    player.moving=false;
-  }
-
-  nearPOI=findNearPOI();
-  document.getElementById('nearHint').style.display=nearPOI?'block':'none';
-}
-
-function openModal(poi){
-  document.getElementById('micon').textContent=poi.icon;
-  document.getElementById('mtitle').textContent=poi.title;
-  document.getElementById('mbody').innerHTML=poi.html;
-  document.getElementById('modal').classList.add('open');
-  modalOpen=true;
-}
-function closeModal(){
-  document.getElementById('modal').classList.remove('open');
-  modalOpen=false;
-}
-
-// ─── INPUT ───────────────────────────────────────────────────────────────────
-window.addEventListener('keydown',e=>{
-  keys[e.code]=true;
-  if(e.code==='Space'){
-    e.preventDefault();
-    if(modalOpen){ closeModal(); return; }
-    if(nearPOI) openModal(nearPOI);
-  }
-  if(e.code==='Escape'&&modalOpen) closeModal();
-});
-window.addEventListener('keyup',e=>{ keys[e.code]=false; });
-
-// Mobile arrow buttons
-let touchInterval=null;
-function addTouch(){
-  const btns=[
-    {id:'btnUp',   dx:0, dy:-1},
-    {id:'btnDown', dx:0, dy:1},
-    {id:'btnLeft', dx:-1,dy:0},
-    {id:'btnRight',dx:1, dy:0},
-  ];
-  // Create D-pad overlay
-  const dpad=document.createElement('div');
-  dpad.style.cssText=`position:fixed;bottom:60px;right:20px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px;z-index:80`;
-  const arrows=[
-    ['','⬆',''],
-    ['⬅','','➡'],
-    ['','⬇','']
-  ];
-  const dirs=[[0,0],[0,-1],[0,0],[-1,0],[0,0],[1,0],[0,0],[0,1],[0,0]];
-  arrows.flat().forEach((a,i)=>{
-    const btn=document.createElement('button');
-    btn.textContent=a;
-    btn.style.cssText=`font-size:20px;background:rgba(0,0,0,.5);border:2px solid #555;color:#fff;border-radius:6px;${!a?'visibility:hidden':'cursor:pointer'}`;
-    if(a){
-      const [ddx,ddy]=dirs[i];
-      btn.addEventListener('touchstart',e=>{ e.preventDefault();
-        touchInterval=setInterval(()=>{
-          if(modalOpen)return;
-          const spd=SPEED/20;
-          const nx=player.x+ddx*spd, ny=player.y+ddy*spd;
-          if(canWalk(nx,player.y))player.x=nx;
-          if(canWalk(player.x,ny))player.y=ny;
-          player.moving=true;
-          nearPOI=findNearPOI();
-          document.getElementById('nearHint').style.display=nearPOI?'block':'none';
-        },30);
-      },{passive:false});
-      btn.addEventListener('touchend',()=>{ clearInterval(touchInterval); player.moving=false; });
+function placeHills(){
+  const mat=new THREE.MeshLambertMaterial({color:0x3a5428});
+  for(let i=0;i<4;i++){
+    const geo=new THREE.PlaneGeometry(160,20,60,1);
+    const pos=geo.attributes.position;
+    for(let j=0;j<pos.count;j++){
+      const xp=pos.getX(j);
+      pos.setY(j,Math.sin(xp*.04)*6+Math.sin(xp*.1+1)*3+Math.cos(xp*.025)*4);
     }
-    dpad.appendChild(btn);
-  });
-  document.getElementById('gameWrap').appendChild(dpad);
-
-  // Interact button
-  const ibtn=document.createElement('button');
-  ibtn.textContent='✅ LIRE';
-  ibtn.style.cssText='position:fixed;bottom:60px;left:20px;font-family:"Press Start 2P";font-size:10px;background:rgba(0,0,0,.7);border:3px solid #ffd700;color:#ffd700;padding:10px 14px;z-index:80;cursor:pointer;border-radius:6px';
-  ibtn.addEventListener('touchstart',e=>{ e.preventDefault(); if(nearPOI)openModal(nearPOI); },{passive:false});
-  document.getElementById('gameWrap').appendChild(ibtn);
+    geo.computeVertexNormals();
+    const a=i*Math.PI/2;
+    const m=new THREE.Mesh(geo,mat);
+    m.position.set(Math.cos(a)*65,.5,Math.sin(a)*65);
+    m.rotation.y=a+Math.PI/2;scene.add(m);
+  }
 }
 
-// ─── LOOP ────────────────────────────────────────────────────────────────────
-let last=0;
-function loop(ts){
-  const dt=Math.min((ts-last)/1000,0.05);
-  last=ts;
-  update(dt);
-  render();
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function box(w,h,d,x,y,z,mat,shadow=false){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z);if(shadow){m.castShadow=true;m.receiveShadow=true;}
+  return m;
+}
+function addGlow(g,x,y,z,col){
+  const o=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),
+    new THREE.MeshBasicMaterial({color:col}));
+  o.position.set(x,y,z);o.userData.glow=true;g.add(o);
+}
+
+// ═══════════════════════════════════════════════
+// INPUT
+// ═══════════════════════════════════════════════
+function setupInput(){
+  const cv = renderer.domElement;
+  cv.addEventListener('click', () => {
+    if (panelOpen) return;
+    if (!locked) { cv.requestPointerLock(); return; }
+    if (nearObj) openP(DATA[nearObj.userData.key]);
+  });
+  document.addEventListener('pointerlockchange', () => {
+    locked = document.pointerLockElement === cv;
+    document.getElementById('lck').style.display = locked ? 'none' : 'block';
+  });
+  document.addEventListener('mousemove', e => {
+    if (!locked || panelOpen) return;
+    yaw -= e.movementX * .0022;
+    pitch = Math.max(-1.1, Math.min(.75, pitch - e.movementY * .0022));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.code === 'KeyW' || e.code === 'ArrowUp')    moveF = true;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown')  moveB = true;
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft')  moveL = true;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') moveR = true;
+    if (e.code === 'Escape') closeP();
+  });
+  document.addEventListener('keyup', e => {
+    if (e.code === 'KeyW' || e.code === 'ArrowUp')    moveF = false;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown')  moveB = false;
+    if (e.code === 'KeyA' || e.code === 'ArrowLeft')  moveL = false;
+    if (e.code === 'KeyD' || e.code === 'ArrowRight') moveR = false;
+  });
+}
+function hideTuto(){}
+function showTuto(){}
+function openP(d){
+  if(!d)return;
+  document.getElementById('pico').textContent=d.icon;
+  document.getElementById('ptit').textContent=d.title;
+  document.getElementById('pbod').innerHTML=d.html;
+  document.getElementById('panel').classList.add('on');
+  panelOpen=true;document.exitPointerLock();
+}
+function closeP(){document.getElementById('panel').classList.remove('on');panelOpen=false;}
+
+// ═══════════════════════════════════════════════
+// LOOP
+// ═══════════════════════════════════════════════
+function loop(){
   requestAnimationFrame(loop);
-}
+  const dt=Math.min(clock.getDelta(),.05);
+  t+=dt;
 
-function startGame(){
-  document.getElementById('titleScreen').style.display='none';
-  document.getElementById('gameWrap').style.display='block';
-  if('ontouchstart' in window) addTouch();
-  requestAnimationFrame(ts=>{ last=ts; loop(ts); });
+  if(!panelOpen){
+    const spd=5.5;
+    const dir=new THREE.Vector3();
+    if(moveF)dir.z-=1;if(moveB)dir.z+=1;
+    if(moveL)dir.x-=1;if(moveR)dir.x+=1;
+    if(dir.length()>0){
+      dir.normalize().applyEuler(new THREE.Euler(0,yaw,0)).multiplyScalar(spd*dt);
+      const PR=.55;
+      let nx=Math.max(-38,Math.min(38,camera.position.x+dir.x));
+      let nz=Math.max(-38,Math.min(38,camera.position.z+dir.z));
+      let bx=false,bz=false;
+      for(const c of colliders){
+        if(Math.abs(nx-c.cx)<c.hw+PR && Math.abs(camera.position.z-c.cz)<c.hd+PR) bx=true;
+        if(Math.abs(camera.position.x-c.cx)<c.hw+PR && Math.abs(nz-c.cz)<c.hd+PR) bz=true;
+      }
+      if(!bx)camera.position.x=nx;
+      if(!bz)camera.position.z=nz;
+      camera.position.y=1.74;
+    }
+    camera.rotation.y=yaw;camera.rotation.x=pitch;
+  }
+
+  // Billboard: panneau ville tourne vers la caméra
+  interactables.forEach(g=>{
+    if(g.userData.isBillboard){
+      g.rotation.y=Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z);
+    }
+    g.children.forEach(c=>{
+      if(c.userData.glow)c.scale.setScalar(.78+Math.sin(t*2.8)*.25);
+    });
+  });
+
+  // Ballon
+  interactables.forEach(g=>{
+    if(g.userData.isBall&&g.userData.ball){
+      g.userData.ball.position.y=2.0+Math.abs(Math.sin(t*1.8))*.3;
+      g.userData.ball.rotation.y=t*.5;
+    }
+  });
+
+  // Nearest
+  nearObj=null;let md=6.5;
+  interactables.forEach(g=>{
+    const d=camera.position.distanceTo(g.position);
+    if(d<md){md=d;nearObj=g;}
+  });
+  document.getElementById('tip').style.display=nearObj&&!panelOpen?'block':'none';
+
+  renderer.render(scene,camera);
 }
 </script>
 </body>
